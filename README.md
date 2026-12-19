@@ -1,6 +1,6 @@
 # Application Exposition Photo
 
-Application Android sobre et API Python pour calculer l’ouverture photo à partir d’une mesure de lumière EV ISO 100, d’un temps de pose et de compensations d’exposition.
+Application Android avec Python intégré pour calculer l’ouverture photo à partir d’une mesure de lumière EV ISO 100, d’un temps de pose et de compensations d’exposition. L’application fonctionne hors ligne. Une API FastAPI reste disponible pour les tests sur PC.
 
 ## Fonctionnement
 
@@ -11,7 +11,7 @@ L’application permet de saisir :
 - le filtre Multigrade : 00, 0, 1/2, 1, 1+1/2, 2, 2+1/2, 3, 3+1/2, 4, 4+1/2 ou 5 ;
 - un temps de pose en plein stop, de 1/500 s à 4 s.
 
-Tous ces paramètres sont envoyés à l’API Python. Celle-ci calcule la compensation totale et l’ouverture, puis arrondit cette dernière au tiers de stop le plus proche.
+L’application Android exécute localement le fichier `api/app/exposure.py` via Chaquopy. Elle calcule la compensation totale et l’ouverture, puis arrondit cette dernière au tiers de stop le plus proche, sans connexion réseau.
 
 ## Formule de calcul
 
@@ -29,13 +29,13 @@ N = racine carrée de (t × 2^(EV - C))
 
 Une compensation positive augmente donc l’exposition. Par exemple, à temps de pose égal, une compensation de +1 EV conduit à une ouverture plus grande d’un stop.
 
-## Compensations des filtres
+## Compensations des filtres et offset
 
-Les compensations des filtres sont définies dans la table `FILTER_COMPENSATIONS_EV` du fichier `api/app/exposure.py`. Elles sont initialement réglées à `0.0` EV. Modifiez la valeur associée à chaque filtre dans ce programme Python, puis redémarrez l’API.
+Les compensations des filtres sont définies dans la table `FILTER_COMPENSATIONS_EV` du fichier `api/app/exposure.py`. Modifiez la valeur associée à chaque filtre dans ce programme Python. Recompilez ensuite l’application Android pour les utiliser sur le téléphone, ou redémarrez l’API pour les tests sur PC.
 
-L’offset global se règle aussi en haut du fichier `api/app/exposure.py` avec la variable `offset_compensation`. Sa valeur par défaut est `0.0`. Elle s’additionne à la compensation de la chambre et à celle du filtre. Utilisez un point décimal, par exemple `offset_compensation = 0.5` ou `offset_compensation = -0.3`, puis redémarrez l’API.
+L’offset global se règle aussi en haut du fichier `api/app/exposure.py` avec la variable `offset_compensation`. Elle s’additionne à la compensation de la chambre et à celle du filtre. Utilisez un point décimal, par exemple `offset_compensation = 0.5` ou `offset_compensation = -0.3`.
 
-## API Python
+## API Python pour les tests sur PC
 
 Prérequis : Python 3.11 ou supérieur.
 
@@ -57,13 +57,13 @@ curl -X POST http://127.0.0.1:8000/calculate \
   -d '{"ev":10.0,"exposure_time_seconds":0.008,"camera_compensation_ev":0.0,"filter_name":"2"}'
 ```
 
-## Application Android
+## Application Android hors ligne
 
 Prérequis : Android Studio, JDK 17 et Android SDK 34.
 
-Ouvrez le dossier `android/` dans Android Studio. L’URL de l’API est définie par défaut sur `http://10.0.2.2:8000`, qui permet à l’émulateur Android d’accéder à l’API locale de l’ordinateur hôte.
+L’application embarque Python 3.11 via Chaquopy et utilise directement `api/app/exposure.py`. Aucune URL d’API n’est nécessaire. L’Android minimal est API 24, avec les architectures `arm64-v8a` et `x86_64`.
 
-Pour utiliser une autre URL, passez la propriété Gradle `API_BASE_URL` lors de la compilation. Si cette URL utilise du HTTP local avec un autre nom d’hôte ou une autre adresse IP, adaptez également `android/app/src/main/res/xml/network_security_config.xml`.
+Ouvrez le dossier `android/` dans Android Studio, puis compilez et installez l’application sur votre téléphone ou votre émulateur. Après installation, aucun serveur Python n’est nécessaire.
 
 Compilation en ligne de commande :
 
@@ -89,11 +89,11 @@ pytest
 ```text
 api/
   app/
-    exposure.py       Calcul et compensations des filtres
+    exposure.py       Calcul Python utilisé par l’API et l’application Android
     schemas.py        Validation des requêtes et réponses
     main.py           API FastAPI
   tests/              Tests unitaires et tests de l’API
 android/
-  app/src/main/       Application Android Kotlin
+  app/src/main/       Application Android Kotlin avec Python intégré
   gradle/wrapper/     Wrapper Gradle
 ```

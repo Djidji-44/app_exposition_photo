@@ -1,6 +1,8 @@
 import math
 from dataclasses import dataclass
 
+offset_compensation = 0.0
+
 FILTER_COMPENSATIONS_EV = {
     "00": 1.0,
     "0": 1.0,
@@ -82,6 +84,7 @@ class ExposureCalculation:
     camera_compensation_ev: float
     filter_name: str
     filter_compensation_ev: float
+    offset_compensation: float
     total_compensation_ev: float
     exact_aperture_f_number: float
     rounded_aperture_f_number: float
@@ -129,8 +132,12 @@ def calculate_exposure(
     filter_compensation_ev = FILTER_COMPENSATIONS_EV[filter_name]
     if not math.isfinite(filter_compensation_ev):
         raise ValueError("La compensation du filtre doit être un nombre fini.")
+    if not isinstance(offset_compensation, (int, float)) or not math.isfinite(offset_compensation):
+        raise ValueError("L’offset de compensation doit être un nombre réel.")
 
-    total_compensation_ev = camera_compensation_ev + filter_compensation_ev
+    total_compensation_ev = (
+        camera_compensation_ev + filter_compensation_ev + offset_compensation
+    )
     corrected_ev = ev - total_compensation_ev
 
     try:
@@ -153,6 +160,7 @@ def calculate_exposure(
         camera_compensation_ev=camera_compensation_ev,
         filter_name=filter_name,
         filter_compensation_ev=filter_compensation_ev,
+        offset_compensation=offset_compensation,
         total_compensation_ev=total_compensation_ev,
         exact_aperture_f_number=exact_aperture_f_number,
         rounded_aperture_f_number=rounded_aperture_f_number,

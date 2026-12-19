@@ -27,6 +27,7 @@ def test_calculate_endpoint() -> None:
     payload = response.json()
     assert payload["aperture_label"] == "f/2.8"
     assert payload["filter_name"] == "2"
+    assert payload["offset_compensation"] == 0.0
     assert payload["total_compensation_ev"] == 0.0
 
 

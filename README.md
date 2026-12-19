@@ -18,7 +18,7 @@ Tous ces paramètres sont envoyés à l’API Python. Celle-ci calcule la compen
 La compensation totale est :
 
 ```text
-C = compensation de la chambre + compensation du filtre
+C = compensation de la chambre + compensation du filtre + offset_compensation
 ```
 
 L’ouverture exacte est calculée avec :
@@ -32,6 +32,8 @@ Une compensation positive augmente donc l’exposition. Par exemple, à temps de
 ## Compensations des filtres
 
 Les compensations des filtres sont définies dans la table `FILTER_COMPENSATIONS_EV` du fichier `api/app/exposure.py`. Elles sont initialement réglées à `0.0` EV. Modifiez la valeur associée à chaque filtre dans ce programme Python, puis redémarrez l’API.
+
+L’offset global se règle aussi en haut du fichier `api/app/exposure.py` avec la variable `offset_compensation`. Sa valeur par défaut est `0.0`. Elle s’additionne à la compensation de la chambre et à celle du filtre. Utilisez un point décimal, par exemple `offset_compensation = 0.5` ou `offset_compensation = -0.3`, puis redémarrez l’API.
 
 ## API Python
 

@@ -46,6 +46,7 @@ class ExposureResponse(BaseModel):
     camera_compensation_ev: float
     filter_name: str
     filter_compensation_ev: float
+    offset_compensation: float
     total_compensation_ev: float
     exact_aperture_f_number: float
     rounded_aperture_f_number: float

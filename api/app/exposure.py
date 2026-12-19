@@ -1,7 +1,7 @@
 import math
 from dataclasses import dataclass
 
-offset_compensation = 0.0
+offset_compensation = 0.6
 
 FILTER_COMPENSATIONS_EV = {
     "00": 1.0,

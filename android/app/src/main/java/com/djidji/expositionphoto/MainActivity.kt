@@ -90,6 +90,7 @@ class MainActivity : AppCompatActivity() {
         val filterName = filterSpinner.selectedItem.toString()
         val exposureTime = exposureTimeOptions[exposureTimeSpinner.selectedItemPosition].seconds
         viewModel.calculate(
+            this,
             evInput.text?.toString().orEmpty(),
             exposureTime,
             cameraCompensation,
@@ -105,8 +106,7 @@ class MainActivity : AppCompatActivity() {
         }.orEmpty()
         errorText.text = when (state.error) {
             ExposureError.INVALID_EV -> getString(R.string.error_invalid_ev)
-            ExposureError.API -> getString(R.string.error_api)
-            ExposureError.NETWORK -> getString(R.string.error_network)
+            ExposureError.CALCULATION -> getString(R.string.error_calculation)
             null -> ""
         }
     }

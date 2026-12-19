@@ -1,13 +1,14 @@
 package com.djidji.expositionphoto
 
+import android.content.Context
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 
 enum class ExposureError {
     INVALID_EV,
-    API,
-    NETWORK,
+    CALCULATION,
 }
 
 data class ExposureUiState(
@@ -17,11 +18,11 @@ data class ExposureUiState(
 )
 
 class ExposureViewModel : ViewModel() {
-    private val apiClient = ExposureApiClient(BuildConfig.API_BASE_URL)
     private val _uiState = MutableLiveData(ExposureUiState())
     val uiState: LiveData<ExposureUiState> = _uiState
 
     fun calculate(
+        context: Context,
         evText: String,
         exposureTimeSeconds: Double,
         cameraCompensationEv: Double,
@@ -34,16 +35,19 @@ class ExposureViewModel : ViewModel() {
         }
 
         _uiState.value = ExposureUiState(isLoading = true)
-        apiClient.calculate(ev, exposureTimeSeconds, cameraCompensationEv, filterName) { result ->
-            result.fold(
-                onSuccess = { exposure ->
-                    _uiState.postValue(ExposureUiState(apertureLabel = exposure.apertureLabel))
-                },
-                onFailure = { error ->
-                    val uiError = if (error is ApiException) ExposureError.API else ExposureError.NETWORK
-                    _uiState.postValue(ExposureUiState(error = uiError))
-                },
-            )
-        }
+        Thread {
+            try {
+                val apertureLabel = PythonExposureCalculator(context.applicationContext).calculate(
+                    ev,
+                    exposureTimeSeconds,
+                    cameraCompensationEv,
+                    filterName,
+                )
+                _uiState.postValue(ExposureUiState(apertureLabel = apertureLabel))
+            } catch (error: Exception) {
+                Log.e("ExposureViewModel", "Erreur de calcul Python", error)
+                _uiState.postValue(ExposureUiState(error = ExposureError.CALCULATION))
+            }
+        }.start()
     }
 }

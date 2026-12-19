@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Exposition Photo</string>
+    <string name="title">Calcul d’ouverture</string>
+    <string name="ev_label">Mesure de lumière (EV ISO 100)</string>
+    <string name="ev_hint">Ex. 10</string>
+    <string name="camera_compensation_label">Compensation chambre photo (EV)</string>
+    <string name="filter_label">Filtre Multigrade</string>
+    <string name="exposure_time_label">Temps de pose</string>
+    <string name="calculate_button">Calculer</string>
+    <string name="result_aperture">Ouverture : %1$s</string>
+    <string name="error_invalid_ev">Saisissez une mesure EV valide.</string>
+    <string name="error_api">La réponse de l’API est invalide.</string>
+    <string name="error_network">Impossible de contacter l’API Python.</string>
+</resources>
